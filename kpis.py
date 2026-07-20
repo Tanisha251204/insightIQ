@@ -1,17 +1,23 @@
-"""
-kpis.py
--------
-Pure SQL/pandas KPI computations, shared by both the FastAPI backend
-and the Streamlit dashboard so the numbers are always consistent.
-"""
-
+import os
 import sqlite3
 import pandas as pd
 
 DB_PATH = "data/insightiq.db"
 
 
+def _ensure_db():
+    """Build the database on first run if it doesn't exist yet.
+    Needed because data/ isn't committed to git -- on a fresh deploy
+    (e.g. Streamlit Cloud) there's no db file until this runs once."""
+    if not os.path.exists(DB_PATH):
+        os.makedirs("data", exist_ok=True)
+        import generate_data  # noqa: F401 (writes data/sales.csv on import)
+        from etl import run_pipeline
+        run_pipeline()
+
+
 def _load() -> pd.DataFrame:
+    _ensure_db()
     conn = sqlite3.connect(DB_PATH)
     df = pd.read_sql("SELECT * FROM sales", conn, parse_dates=["order_date"])
     conn.close()
