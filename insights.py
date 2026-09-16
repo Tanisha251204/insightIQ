@@ -27,7 +27,7 @@ from groq import Groq
 load_dotenv()
 
 DB_PATH = "data/insightiq.db"
-MODEL = "llama-3.3-70b-versatile"
+MODEL = "openai/gpt-oss-120b"
 
 client = Groq(api_key=os.environ.get("GROQ_API_KEY", ""))
 
